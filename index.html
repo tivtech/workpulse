@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkPulse - Time Tracking System</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ================== LOADING SCREEN ================== -->
+  <div id="loadingScreen" class="fixed inset-0 bg-white dark:bg-slate-900 flex items-center justify-center">
+    <div class="text-center">
+      <div class="relative inline-block mb-6">
+        <div class="animate-spin rounded-full h-20 w-20 border-4 border-blue-500 border-t-transparent"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <span class="text-3xl animate-pulse">⏱️</span>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xl font-bold text-gray-800 dark:text-white animate-pulse">Loading WorkPulse</p>
+        <div class="flex justify-center gap-1">
+          <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0ms"></span>
+          <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 150ms"></span>
+          <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 300ms"></span>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-gray-400 animate-pulse">Please wait...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== LOGIN SCREEN ================== -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl shadow-2xl p-8 w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="text-6xl mb-4">⏱️</div>
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">WorkPulse</h1>
+        <p class="text-gray-600 dark:text-gray-400">Time Tracking System</p>
+      </div>
+      
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username</label>
+          <input 
+            type="text" 
+            id="loginUsername" 
+            required 
+            autocomplete="username"
+            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-800 dark:text-white transition"
+            placeholder="Enter your username"
+          >
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
+          <input 
+            type="password" 
+            id="loginPassword" 
+            required 
+            autocomplete="current-password"
+            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-800 dark:text-white transition"
+            placeholder="Enter your password"
+          >
+        </div>
+        
+        <button 
+          type="submit" 
+          class="w-full py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition shadow-lg hover:shadow-xl"
+        >
+          Sign In
+        </button>
+      </form>
+      
+      <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+        <p class="text-xs text-blue-800 dark:text-blue-300 text-center">
+          <strong>Demo Accounts:</strong><br>
+          Admin: admin / admin123<br>
+          Manager: edavis / password123<br>
+          Employee: jsmith / password123
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== APP LAYOUT ================== -->
+  <div id="appLayout" class="hidden">
+    
+    <!-- Mobile Menu Toggle Button -->
+    <button 
+      id="mobileMenuBtn" 
+      class="mobile-menu-button"
+      aria-label="Toggle menu"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <!-- Desktop Sidebar -->
+    <aside id="desktopSidebar" class="sidebar-desktop">
+      
+      <!-- Sidebar Header with Profile and DateTime -->
+      <div class="sidebar-header">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-gray-800 dark:text-white text-sm truncate" id="userName">User</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400" id="userRole">Role</p>
+          </div>
+        </div>
+        
+        <!-- Current Date and Time -->
+        <div class="bg-gray-100 dark:bg-slate-800 rounded-lg p-2 text-center">
+          <div class="text-xs font-semibold text-gray-700 dark:text-gray-300" id="currentDate">Loading...</div>
+          <div class="text-lg font-bold text-blue-600 dark:text-blue-400" id="currentTime">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav id="desktopMenu" class="sidebar-nav">
+        <!-- Menu items injected by JavaScript -->
+      </nav>
+
+      <!-- Sidebar Footer (Theme Toggle & Logout) -->
+      <div class="sidebar-footer">
+        <!-- Theme Toggle Button -->
+        <button 
+          onclick="toggleTheme()" 
+          class="sidebar-footer-btn theme-btn"
+        >
+          <span class="text-xl" id="themeIcon">🌙</span>
+          <span class="text-sm font-medium" id="themeLabel">Dark Mode</span>
+        </button>
+
+        <!-- Logout Button -->
+        <button 
+          onclick="logout()" 
+          class="sidebar-footer-btn logout-btn"
+        >
+          <span class="text-xl">🚪</span>
+          <span class="text-sm font-medium">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay hidden">
+      <!-- Backdrop -->
+      <div class="mobile-menu-backdrop" onclick="toggleMobileMenu()"></div>
+      
+      <!-- Menu Content -->
+      <div class="mobile-menu-content">
+        
+        <!-- Mobile Menu Header -->
+        <div class="mobile-menu-header">
+          <div class="flex items-center gap-3">
+            <div class="text-3xl">⏱️</div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-800 dark:text-white">WorkPulse</h1>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Time Tracking</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileMenu()" class="mobile-menu-close" aria-label="Close menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile User Profile with Date/Time -->
+        <div class="mobile-menu-profile">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="user-avatar" id="mobileUserAvatar">U</div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-gray-800 dark:text-white text-sm truncate" id="mobileUserName">User</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400" id="mobileUserRole">Role</p>
+            </div>
+          </div>
+          
+          <!-- Current Date and Time (Mobile) -->
+          <div class="bg-gray-100 dark:bg-slate-800 rounded-lg p-2 text-center">
+            <div class="text-xs font-semibold text-gray-700 dark:text-gray-300" id="mobileCurrentDate">Loading...</div>
+            <div class="text-lg font-bold text-blue-600 dark:text-blue-400" id="mobileCurrentTime">--:--:--</div>
+          </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <nav id="mobileMenuContent" class="mobile-menu-nav">
+          <!-- Menu items injected by JavaScript -->
+        </nav>
+
+        <!-- Mobile Footer (Theme Toggle & Logout) -->
+        <div class="mobile-menu-footer">
+          <!-- Theme Toggle Button -->
+          <button 
+            onclick="toggleTheme()" 
+            class="sidebar-footer-btn theme-btn"
+          >
+            <span class="text-xl" id="mobileThemeIcon">🌙</span>
+            <span class="text-sm font-medium" id="mobileThemeLabel">Dark Mode</span>
+          </button>
+
+          <!-- Logout Button -->
+          <button 
+            onclick="logout()" 
+            class="sidebar-footer-btn logout-btn"
+          >
+            <span class="text-xl">🚪</span>
+            <span class="text-sm font-medium">Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="container mx-auto max-w-7xl">
+        <div id="pageContent">
+          <!-- Page content injected by JavaScript -->
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- ================== SCRIPTS ================== -->
+  
+  <!-- Core Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/shifts.js"></script>
+
+  <!-- Page Modules -->
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/clock.js"></script>
+  <script src="js/pages/hours.js"></script>
+  <script src="js/pages/employees.js"></script>
+  <script src="js/pages/projects.js"></script>
+  <script src="js/pages/users.js"></script>
+  <script src="js/pages/account.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/reports.js"></script>
+
+  <!-- Router (Must be last) -->
+  <script src="js/pages.js"></script>
+
+</body>
+</html>
